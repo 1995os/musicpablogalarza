@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicStream Pro - Tu App de Música Real</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        .glass {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .music-wave {
+            animation: wave 2s ease-in-out infinite;
+        }
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.5); }
+        }
+        .playing .music-wave {
+            animation-play-state: running;
+        }
+        .paused .music-wave {
+            animation-play-state: paused;
+        }
+        .album-art {
+            animation: rotate 20s linear infinite;
+        }
+        .album-art.paused {
+            animation-play-state: paused;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        .sidebar.open {
+            transform: translateX(0);
+        }
+        .overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease-in-out;
+        }
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body class="bg-black text-white font-sans overflow-x-hidden">
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar fixed top-0 left-0 w-64 h-full bg-gray-900 z-50 p-6">
+        <div class="flex items-center justify-between mb-8">
+            <h1 class="text-2xl font-bold text-green-400">
+                <i class="fas fa-music mr-2"></i>MusicStream
+            </h1>
+            <button id="closeSidebar" class="text-gray-400 hover:text-white">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <nav class="space-y-4">
+            <a href="#" class="nav-item flex items-center space-x-3 text-gray-300 hover:text-white transition-colors" data-section="home">
+                <i class="fas fa-home"></i>
+                <span>Inicio</span>
+            </a>
+            <a href="#" class="nav-item flex items-center space-x-3 text-gray-300 hover:text-white transition-colors" data-section="search">
+                <i class="fas fa-search"></i>
+                <span>Buscar</span>
+            </a>
+            <a href="#" class="nav-item flex items-center space-x-3 text-gray-300 hover:text-white transition-colors" data-section="library">
+                <i class="fas fa-book"></i>
+                <span>Tu Biblioteca</span>
+            </a>
+        </nav>
+
+        <div class="mt-8">
+            <h3 class="text-gray-400 text-sm font-semibold mb-4">PLAYLISTS</h3>
+            <div class="space-y-2">
+                <a href="#" class="playlist-item block text-gray-300 hover:text-white transition-colors" data-playlist="favorites">
+                    <i class="fas fa-heart mr-2"></i>Favoritos
+                </a>
+                <a href="#" class="playlist-item block text-gray-300 hover:text-white transition-colors" data-playlist="recent">
+                    <i class="fas fa-clock mr-2"></i>Recientes
+                </a>
+                <a href="#" class="playlist-item block text-gray-300 hover:text-white transition-colors" data-playlist="top">
+                    <i class="fas fa-fire mr-2"></i>Top Hits
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay" class="overlay fixed inset-0 bg-black bg-opacity-50 z-40"></div>
+
+    <!-- Main Content -->
+    <div class="min-h-screen pb-32">
+        <!-- Header -->
+        <header class="bg-gray-900 p-4 sticky top-0 z-30">
+            <div class="flex items-center justify-between">
+                <button id="menuBtn" class="text-white hover:text-green-400 transition-colors">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <h1 class="text-xl font-bold">MusicStream Pro</h1>
+                <div class="flex items-center space-x-4">
+                    <button class="text-white hover:text-green-400 transition-colors">
+                        <i class="fas fa-user-circle text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Sections -->
+        <main class="p-4">
+            <!-- Home Section -->
+            <section id="home-section" class="content-section">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold mb-6">Bienvenido de vuelta</h2>
+                    
+                    <!-- Recently Played -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-4">Reproducido recientemente</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition-colors cursor-pointer song-card" data-song="0">
+                                <img src="https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/dfea25e2-aedf-40fc-aa53-edcb9719adb4?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22lofi_cover.jpg%22&sig=yT%2Bg5WWZJLtkqVqu6DVJE9gniJN7jyytburNe0Ql%2BYo%3D" alt="Radio Void" class="w-full h-32 object-cover rounded mb-3">
+                                <h4 class="font-semibold text-sm">Radio Void</h4>
+                                <p class="text-gray-400 text-xs">Chill Electronic</p>
+                            </div>
+                            <div class="bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition-colors cursor-pointer song-card" data-song="1">
+                                <img src="https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/b298a897-24bf-442c-bdeb-cc260addc0fc?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22electronic_cover.jpg%22&sig=jYIeeWfCNLbVqO3M7aT2JSf1fJB8sPEV5OtN/7kR8AE%3D" alt="Lights" class="w-full h-32 object-cover rounded mb-3">
+                                <h4 class="font-semibold text-sm">Lights</h4>
+                                <p class="text-gray-400 text-xs">Ambient Relaxing</p>
+                            </div>
+                            <div class="bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition-colors cursor-pointer song-card" data-song="2">
+                                <img src="https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/560e678b-7bfc-479f-9c1a-696ba104582e?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22outrun_cover.jpg%22&sig=1I/OAcJHpHA/3/jVNaaD8dsVrEAbiEBxaKPFCJxtW3s%3D" alt="Crystal Dancefloor" class="w-full h-32 object-cover rounded mb-3">
+                                <h4 class="font-semibold text-sm">Crystal Dancefloor</h4>
+                                <p class="text-gray-400 text-xs">Electronic Dance</p>
+                            </div>
+                            <div class="bg-gray-800 p-4 rounded-lg hover:bg-gray-700 transition-colors cursor-pointer song-card" data-song="3">
+                                <img src="https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/e5b2b14a-5b69-49c8-8064-bcb26fcff061?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22chill_cover.jpg%22&sig=/Fk0Fw8WnKt8FGM3J60vgRJC1ldUwq9jQjluR3umTDo%3D" alt="Alex Chill" class="w-full h-32 object-cover rounded mb-3">
+                                <h4 class="font-semibold text-sm">Alex Chill</h4>
+                                <p class="text-gray-400 text-xs">Alex McCulloch</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trending -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-4">Tendencias</h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-4 p-3 hover:bg-gray-800 rounded-lg cursor-pointer song-item" data-song="0">
+                                <img src="https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/dfea25e2-aedf-40fc-aa53-edcb9719adb4?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22lofi_cover.jpg%22&sig=yT%2Bg5WWZJLtkqVqu6DVJE9gniJN7jyytburNe0Ql%2BYo%3D" alt="Radio Void" class="w-12 h-12 rounded">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold">Radio Void</h4>
+                                    <p class="text-gray-400 text-sm">Chill Electronic</p>
+                                </div>
+                                <span class="text-gray-400">2:39</span>
+                            </div>
+                            <div class="flex items-center space-x-4 p-3 hover:bg-gray-800 rounded-lg cursor-pointer song-item" data-song="1">
+                                <img src="https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/b298a897-24bf-442c-bdeb-cc260addc0fc?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22electronic_cover.jpg%22&sig=jYIeeWfCNLbVqO3M7aT2JSf1fJB8sPEV5OtN/7kR8AE%3D" alt="Lights" class="w-12 h-12 rounded">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold">Lights</h4>
+                                    <p class="text-gray-400 text-sm">Ambient Relaxing</p>
+                                </div>
+                                <span class="text-gray-400">2:50</span>
+                            </div>
+                            <div class="flex items-center space-x-4 p-3 hover:bg-gray-800 rounded-lg cursor-pointer song-item" data-song="2">
+                                <img src="https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/560e678b-7bfc-479f-9c1a-696ba104582e?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22outrun_cover.jpg%22&sig=1I/OAcJHpHA/3/jVNaaD8dsVrEAbiEBxaKPFCJxtW3s%3D" alt="Crystal Dancefloor" class="w-12 h-12 rounded">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold">Crystal Dancefloor</h4>
+                                    <p class="text-gray-400 text-sm">Electronic Dance</p>
+                                </div>
+                                <span class="text-gray-400">4:17</span>
+                            </div>
+                            <div class="flex items-center space-x-4 p-3 hover:bg-gray-800 rounded-lg cursor-pointer song-item" data-song="3">
+                                <img src="https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/e5b2b14a-5b69-49c8-8064-bcb26fcff061?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22chill_cover.jpg%22&sig=/Fk0Fw8WnKt8FGM3J60vgRJC1ldUwq9jQjluR3umTDo%3D" alt="Alex Chill" class="w-12 h-12 rounded">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold">Alex Chill</h4>
+                                    <p class="text-gray-400 text-sm">Alex McCulloch</p>
+                                </div>
+                                <span class="text-gray-400">5:16</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search Section -->
+            <section id="search-section" class="content-section hidden">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold mb-4">Buscar</h2>
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="¿Qué quieres escuchar?" class="w-full bg-gray-800 text-white p-4 pl-12 rounded-full border-none focus:outline-none focus:ring-2 focus:ring-green-400">
+                        <i class="fas fa-search absolute left-4 top-5 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <div id="searchResults" class="space-y-2"></div>
+                
+                <div id="searchGenres" class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 p-6 rounded-lg cursor-pointer hover:scale-105 transition-transform">
+                        <h3 class="text-xl font-bold">Electronic</h3>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-500 to-teal-500 p-6 rounded-lg cursor-pointer hover:scale-105 transition-transform">
+                        <h3 class="text-xl font-bold">Chill</h3>
+                    </div>
+                    <div class="bg-gradient-to-r from-green-500 to-blue-500 p-6 rounded-lg cursor-pointer hover:scale-105 transition-transform">
+                        <h3 class="text-xl font-bold">Ambient</h3>
+                    </div>
+                    <div class="bg-gradient-to-r from-orange-500 to-red-500 p-6 rounded-lg cursor-pointer hover:scale-105 transition-transform">
+                        <h3 class="text-xl font-bold">Dance</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Library Section -->
+            <section id="library-section" class="content-section hidden">
+                <h2 class="text-3xl font-bold mb-6">Tu Biblioteca</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-800 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">Canciones</h3>
+                        <p class="text-gray-400">4 canciones</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">Artistas</h3>
+                        <p class="text-gray-400">3 artistas</p>
+                    </div>
+                </div>
+                
+                <div class="mt-8">
+                    <h3 class="text-xl font-semibold mb-4">Todas las canciones</h3>
+                    <div class="space-y-2" id="allSongsList">
+                        <!-- Songs will be populated here by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Music Player -->
+    <div id="musicPlayer" class="fixed bottom-0 left-0 right-0 bg-gray-900 p-4 z-40">
+        <div class="flex flex-col">
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <input type="range" id="progressBar" class="w-full h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer" min="0" max="100" value="0">
+                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                    <span id="currentTime">0:00</span>
+                    <span id="totalTime">0:00</span>
+                </div>
+            </div>
+            
+            <!-- Player Controls -->
+            <div class="flex items-center justify-between">
+                <!-- Song Info -->
+                <div class="flex items-center space-x-3 flex-1">
+                    <img id="currentAlbumArt" src="https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/dfea25e2-aedf-40fc-aa53-edcb9719adb4?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22lofi_cover.jpg%22&sig=yT%2Bg5WWZJLtkqVqu6DVJE9gniJN7jyytburNe0Ql%2BYo%3D" alt="Current Song" class="w-12 h-12 rounded album-art paused">
+                    <div class="min-w-0">
+                        <h4 id="currentSongTitle" class="font-semibold text-sm truncate">Radio Void</h4>
+                        <p id="currentArtist" class="text-gray-400 text-xs truncate">Chill Electronic</p>
+                    </div>
+                </div>
+                
+                <!-- Control Buttons -->
+                <div class="flex items-center space-x-4">
+                    <button id="prevBtn" class="text-white hover:text-green-400 transition-colors">
+                        <i class="fas fa-step-backward text-lg"></i>
+                    </button>
+                    <button id="playPauseBtn" class="bg-green-500 hover:bg-green-600 text-white w-12 h-12 rounded-full flex items-center justify-center transition-colors">
+                        <i class="fas fa-play text-lg"></i>
+                    </button>
+                    <button id="nextBtn" class="text-white hover:text-green-400 transition-colors">
+                        <i class="fas fa-step-forward text-lg"></i>
+                    </button>
+                </div>
+                
+                <!-- Volume Control -->
+                <div class="flex items-center space-x-2 flex-1 justify-end">
+                    <i class="fas fa-volume-up text-gray-400"></i>
+                    <input type="range" id="volumeSlider" class="w-20 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer" min="0" max="100" value="50">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Element -->
+    <audio id="audioPlayer" preload="metadata"></audio>
+
+    <script>
+        // Music Data
+        const songs = [
+            {
+                title: "Radio Void",
+                artist: "Chill Electronic",
+                genre: "Electronic",
+                duration: "2:39",
+                src: "https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/21f2107e-78bf-4e28-bc00-d950a63e4ed0?se=2025-09-03T16%3A40%3A27Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22radio_void.mp3%22&sig=3ER2%2BLM88MhGtoIiMgKN6IxYUP2Mrd0waBL7aI9xt0c%3D",
+                cover: "https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/dfea25e2-aedf-40fc-aa53-edcb9719adb4?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22lofi_cover.jpg%22&sig=yT%2Bg5WWZJLtkqVqu6DVJE9gniJN7jyytburNe0Ql%2BYo%3D"
+            },
+            {
+                title: "Lights",
+                artist: "Ambient Relaxing",
+                genre: "Ambient",
+                duration: "2:50",
+                src: "https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/ede69552-f5e7-44d1-8bb4-f394990c1f08?se=2025-09-03T16%3A40%3A27Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22lights.mp3%22&sig=rnOFa7bHu9OSkgoErS4Ep3BENRXPF8qFWflSCqvuKY4%3D",
+                cover: "https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/b298a897-24bf-442c-bdeb-cc260addc0fc?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22electronic_cover.jpg%22&sig=jYIeeWfCNLbVqO3M7aT2JSf1fJB8sPEV5OtN/7kR8AE%3D"
+            },
+            {
+                title: "Crystal Dancefloor",
+                artist: "Electronic Dance",
+                genre: "Dance",
+                duration: "4:17",
+                src: "https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/b9613daf-bf09-49dc-8b84-a75535b73dc5?se=2025-09-03T16%3A40%3A27Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22crystal_dancefloor.mp3%22&sig=PJk95dy4gmjdKr%2BixA2U1ybJ7oowPb/PYN8On46qgJM%3D",
+                cover: "https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/560e678b-7bfc-479f-9c1a-696ba104582e?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22outrun_cover.jpg%22&sig=1I/OAcJHpHA/3/jVNaaD8dsVrEAbiEBxaKPFCJxtW3s%3D"
+            },
+            {
+                title: "Alex Chill",
+                artist: "Alex McCulloch",
+                genre: "Chill",
+                duration: "5:16",
+                src: "https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/6f1401a5-5a2a-4f3d-8173-5b94622b38af?se=2025-09-03T16%3A40%3A27Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22alex_chill.mp3%22&sig=OW0f2XckLDiW4SjkHQqkXTGcbZCu1WWRO38HzFz6yX4%3D",
+                cover: "https://gensparkstorageprodwest.blob.core.windows.net/web-drive/35c40f61-563a-46a3-9635-2605eef706dd/e5b2b14a-5b69-49c8-8064-bcb26fcff061?se=2025-09-03T16%3A40%3A34Z&sp=r&sv=2025-05-05&sr=b&rscd=attachment%3B%20filename%3D%22chill_cover.jpg%22&sig=/Fk0Fw8WnKt8FGM3J60vgRJC1ldUwq9jQjluR3umTDo%3D"
+            }
+        ];
+
+        // Global Variables
+        let currentSongIndex = 0;
+        let isPlaying = false;
+        let isShuffled = false;
+        let currentPlaylist = [...songs];
+
+        // DOM Elements
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const currentTime = document.getElementById('currentTime');
+        const totalTime = document.getElementById('totalTime');
+        const currentSongTitle = document.getElementById('currentSongTitle');
+        const currentArtist = document.getElementById('currentArtist');
+        const currentAlbumArt = document.getElementById('currentAlbumArt');
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        const allSongsList = document.getElementById('allSongsList');
+
+        // Sidebar functionality
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const closeSidebar = document.getElementById('closeSidebar');
+        const overlay = document.getElementById('overlay');
+
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.add('open');
+            overlay.classList.add('active');
+        });
+
+        closeSidebar.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        const contentSections = document.querySelectorAll('.content-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const sectionName = item.dataset.section;
+                
+                // Hide all sections
+                contentSections.forEach(section => {
+                    section.classList.add('hidden');
+                });
+                
+                // Show selected section
+                document.getElementById(`${sectionName}-section`).classList.remove('hidden');
+                
+                // Close sidebar on mobile
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+            });
+        });
+
+        // Initialize player
+        function initializePlayer() {
+            loadSong(currentSongIndex);
+            audioPlayer.volume = volumeSlider.value / 100;
+            populateLibrary();
+        }
+
+        function loadSong(index) {
+            const song = currentPlaylist[index];
+            audioPlayer.src = song.src;
+            currentSongTitle.textContent = song.title;
+            currentArtist.textContent = song.artist;
+            currentAlbumArt.src = song.cover;
+            currentAlbumArt.alt = song.title;
+        }
+
+        function playSong() {
+            audioPlayer.play();
+            isPlaying = true;
+            playPauseBtn.innerHTML = '<i class="fas fa-pause text-lg"></i>';
+            currentAlbumArt.classList.remove('paused');
+            document.body.classList.add('playing');
+        }
+
+        function pauseSong() {
+            audioPlayer.pause();
+            isPlaying = false;
+            playPauseBtn.innerHTML = '<i class="fas fa-play text-lg"></i>';
+            currentAlbumArt.classList.add('paused');
+            document.body.classList.remove('playing');
+            document.body.classList.add('paused');
+        }
+
+        function nextSong() {
+            currentSongIndex = (currentSongIndex + 1) % currentPlaylist.length;
+            loadSong(currentSongIndex);
+            if (isPlaying) {
+                playSong();
+            }
+        }
+
+        function prevSong() {
+            currentSongIndex = currentSongIndex === 0 ? currentPlaylist.length - 1 : currentSongIndex - 1;
+            loadSong(currentSongIndex);
+            if (isPlaying) {
+                playSong();
+            }
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function populateLibrary() {
+            allSongsList.innerHTML = '';
+            songs.forEach((song, index) => {
+                const songElement = document.createElement('div');
+                songElement.className = 'flex items-center space-x-4 p-3 hover:bg-gray-800 rounded-lg cursor-pointer song-item';
+                songElement.dataset.song = index;
+                songElement.innerHTML = `
+                    <img src="${song.cover}" alt="${song.title}" class="w-12 h-12 rounded">
+                    <div class="flex-1">
+                        <h4 class="font-semibold">${song.title}</h4>
+                        <p class="text-gray-400 text-sm">${song.artist}</p>
+                    </div>
+                    <span class="text-gray-400">${song.duration}</span>
+                `;
+                allSongsList.appendChild(songElement);
+            });
+        }
+
+        // Event Listeners
+        playPauseBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                pauseSong();
+            } else {
+                playSong();
+            }
+        });
+
+        prevBtn.addEventListener('click', prevSong);
+        nextBtn.addEventListener('click', nextSong);
+
+        volumeSlider.addEventListener('input', (e) => {
+            audioPlayer.volume = e.target.value / 100;
+        });
+
+        progressBar.addEventListener('input', (e) => {
+            const seekTime = (e.target.value / 100) * audioPlayer.duration;
+            audioPlayer.currentTime = seekTime;
+        });
+
+        audioPlayer.addEventListener('timeupdate', () => {
+            if (audioPlayer.duration) {
+                const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressBar.value = progress;
+                currentTime.textContent = formatTime(audioPlayer.currentTime);
+            }
+        });
+
+        audioPlayer.addEventListener('loadedmetadata', () => {
+            totalTime.textContent = formatTime(audioPlayer.duration);
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            nextSong();
+        });
+
+        // Song selection
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.song-card') || e.target.closest('.song-item')) {
+                const songElement = e.target.closest('.song-card') || e.target.closest('.song-item');
+                const songIndex = parseInt(songElement.dataset.song);
+                currentSongIndex = songIndex;
+                loadSong(currentSongIndex);
+                playSong();
+            }
+        });
+
+        // Search functionality
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            searchResults.innerHTML = '';
+            
+            if (query.length > 0) {
+                const filteredSongs = songs.filter(song => 
+                    song.title.toLowerCase().includes(query) ||
+                    song.artist.toLowerCase().includes(query) ||
+                    song.genre.toLowerCase().includes(query)
+                );
+                
+                filteredSongs.forEach((song, index) => {
+                    const originalIndex = songs.indexOf(song);
+                    const songElement = document.createElement('div');
+                    songElement.className = 'flex items-center space-x-4 p-3 hover:bg-gray-800 rounded-lg cursor-pointer song-item';
+                    songElement.dataset.song = originalIndex;
+                    songElement.innerHTML = `
+                        <img src="${song.cover}" alt="${song.title}" class="w-12 h-12 rounded">
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${song.title}</h4>
+                            <p class="text-gray-400 text-sm">${song.artist}</p>
+                        </div>
+                        <span class="text-gray-400">${song.duration}</span>
+                    `;
+                    searchResults.appendChild(songElement);
+                });
+            }
+        });
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            initializePlayer();
+        });
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(registration => console.log('SW registered'))
+                .catch(error => console.log('SW registration failed'));
+        }
+    </script>
+</body>
+</html>
